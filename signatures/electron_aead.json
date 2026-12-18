@@ -23,5 +23,12 @@
     "ssl_read_rva": "0x297ee20",
     "ssl_free_rva": "0x3769170",
     "notes": "Added automatically by the signature pipeline on 2026-12-17 for electron 45.8.1."
+  },
+  {
+    "label": "electron.exe-45.8.2",
+    "ssl_write_rva": "0x3ae050",
+    "ssl_read_rva": "0x29841b0",
+    "ssl_free_rva": "0x376e900",
+    "notes": "Added automatically by the signature pipeline on 2026-12-18 for electron 45.8.2."
   }
 ]
