@@ -1,0 +1,10 @@
+[
+  {
+    "label": "electron.exe-44.9.3",
+    "decrypt_packet_rva": "0xaec3b40",
+    "encrypt_packet_rva": "0xa9ff250",
+    "install_decrypter_rva": "0xa317490",
+    "set_encrypter_rva": "0xa317860",
+    "quic_framer_dtor_rva": "0xa30b250"
+  }
+]

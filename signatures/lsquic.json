@@ -1,0 +1,31 @@
+[
+  {
+    "label": "http_server.exe (lsquic own fixture)",
+    "seal_rva": "0x1c4610",
+    "open_rva": "0x2291b0",
+    "seal_direction": "ServerToClient",
+    "open_direction": "ClientToServer"
+  },
+  {
+    "label": "http_client.exe (lsquic own fixture)",
+    "seal_rva": "0x1c41d0",
+    "open_rva": "0x228d70",
+    "seal_direction": "ClientToServer",
+    "open_direction": "ServerToClient"
+  },
+  {
+    "label": "http_server.exe (lsquic own fixture, v4.0.0)",
+    "seal_rva": "0x1d0a90",
+    "open_rva": "0x235630",
+    "seal_direction": "ServerToClient",
+    "open_direction": "ClientToServer",
+    "notes": "v4.0.0 (2023-03-14) -- a genuine 3+ year gap from the entries above (v4.12.1-era, 2026-11-27), built from source via this project's own build.sh. Confirmed live: these RVAs differ from the entries above (as expected -- RVAs are per-build, not version-stable), but EVP_AEAD_CTX_seal/open's own prologue bytes are byte-identical, since both builds reuse the exact same BoringSSL checkout/build via BORINGSSL_DIR -- this entry proves the hook mechanism itself (not just the static byte signature) transfers cleanly across a real lsquic version gap."
+  },
+  {
+    "label": "http_client.exe (lsquic own fixture, v4.0.0)",
+    "seal_rva": "0x1d1550",
+    "open_rva": "0x2360f0",
+    "seal_direction": "ClientToServer",
+    "open_direction": "ServerToClient"
+  }
+]

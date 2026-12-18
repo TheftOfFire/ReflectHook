@@ -1,0 +1,187 @@
+name: Build, test and release
+
+# Every push to main (and every pull request) is built and tested. A release is
+# published only from main, and only when signatures/ changed in the push (the
+# unattended signature pipeline's commits) or when you run it by hand from the
+# Actions tab. A failing build publishes nothing.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump for this release"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: windows-latest
+    outputs:
+      release: ${{ steps.decide.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether this run should publish a release
+        id: decide
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            release=true
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            before="${{ github.event.before }}"
+            if [ -n "$before" ] && [ "$before" != "0000000000000000000000000000000000000000" ] \
+               && git diff --name-only "$before" "${{ github.sha }}" | grep -q '^signatures/'; then
+              release=true
+            fi
+          fi
+          # Automatic (push) releases are capped at one per ~20 hours, so a
+          # runaway or doubled-up poller can't flood the Releases page.
+          # Manual runs are exempt.
+          if [ "$release" = "true" ] && [ "${{ github.event_name }}" = "push" ]; then
+            last=$(gh api "repos/${{ github.repository }}/releases/latest" --jq .published_at 2>/dev/null || true)
+            if [ -n "$last" ]; then
+              age=$(( $(date -u +%s) - $(date -u -d "$last" +%s) ))
+              if [ "$age" -lt 72000 ]; then
+                echo "last release was $((age / 3600)) h ago; skipping the automatic release (run it by hand to override)"
+                release=false
+              fi
+            fi
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "publish a release: $release"
+
+      - name: Validate signature files
+        shell: bash
+        run: |
+          base=""
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            base="--base ${{ github.event.before }}"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags origin "${{ github.base_ref }}"
+            base="--base origin/${{ github.base_ref }}"
+          fi
+          python tools/ci/signature_data.py $base
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+  # Builds everything with a READ-ONLY token. Compiling pulls in third-party
+  # crates and build scripts, so no step here may hold write access.
+  build:
+    needs: test
+    if: needs.test.outputs.release == 'true'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Build the Java agent
+        shell: bash
+        run: |
+          bash java-agent/fetch-libs.sh
+          bash java-agent/build.sh
+
+      - name: Work out version and notes
+        id: meta
+        shell: bash
+        run: |
+          bump="${{ github.event.inputs.bump }}"
+          version=$(python tools/ci/release_notes.py version --bump "${bump:-patch}")
+          python tools/ci/release_notes.py notes > release-notes.md
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "releasing $version"; cat release-notes.md
+
+      - name: Build reflecthook.exe and hookcore.dll
+        env:
+          REFLECTHOOK_VERSION: ${{ steps.meta.outputs.version }}
+        run: cargo build --release --locked -p reflecthook -p hookcore
+
+      - name: Check the exe carries the release version
+        shell: pwsh
+        run: |
+          $want = "${{ steps.meta.outputs.version }}".TrimStart('v')
+          $info = (Get-Item target/release/reflecthook.exe).VersionInfo
+          Write-Host "tag: $want  FileVersion: $($info.FileVersion)  ProductVersion: $($info.ProductVersion)"
+          if ($info.FileVersion -ne $want -or $info.ProductVersion -ne $want) {
+            Write-Error "reflecthook.exe does not carry version $want; refusing to release"
+            exit 1
+          }
+
+      - name: Third-party license notices
+        shell: bash
+        run: |
+          cargo install cargo-about --locked --version 0.9.3 --features cli
+          cargo about generate --workspace about.hbs > THIRD_PARTY_LICENSES.html
+
+      - name: Assemble the zip
+        shell: pwsh
+        run: |
+          $name = "reflecthook-${{ steps.meta.outputs.version }}-windows-x64"
+          New-Item -ItemType Directory $name | Out-Null
+          Copy-Item target/release/reflecthook.exe, target/release/hookcore.dll, java-agent/reflecthook-agent.jar $name
+          Copy-Item LICENSE, NOTICE, THIRD_PARTY_LICENSES.html, README.md $name
+          Compress-Archive -Path $name -DestinationPath "$name.zip"
+          (Get-FileHash "$name.zip" -Algorithm SHA256).Hash.ToLower() + "  $name.zip" | Out-File -Encoding ascii "$name.zip.sha256"
+          Get-ChildItem $name | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          if-no-files-found: error
+          path: |
+            reflecthook-*-windows-x64.zip
+            reflecthook-*-windows-x64.zip.sha256
+            release-notes.md
+
+  # The only job with write access. It runs no build and no checkout: it only
+  # downloads the finished files and creates the tag and the GitHub Release.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ needs.build.outputs.version }}"
+          gh release create "$v" "reflecthook-$v-windows-x64.zip" "reflecthook-$v-windows-x64.zip.sha256" \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "ReflectHook $v" --notes-file release-notes.md

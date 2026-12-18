@@ -1,0 +1,27 @@
+[
+  {
+    "label": "electron.exe-44.9.3",
+    "ssl_write_rva": "0x39f8f0",
+    "ssl_read_rva": "0x27fbf60",
+    "ssl_free_rva": "0x36cbd30"
+  },
+  {
+    "label": "electron.exe-43.8.13",
+    "ssl_write_rva": "0x330d10",
+    "ssl_read_rva": "0x28554f0",
+    "ssl_free_rva": "0x35002a0"
+  },
+  {
+    "label": "electron.exe-45.5.0",
+    "ssl_write_rva": "0x3c7bc0",
+    "ssl_read_rva": "0x2865170",
+    "ssl_free_rva": "0x373e7f0"
+  },
+  {
+    "label": "electron.exe-45.8.1",
+    "ssl_write_rva": "0x3b2fc0",
+    "ssl_read_rva": "0x297ee20",
+    "ssl_free_rva": "0x3769170",
+    "notes": "Added automatically by the signature pipeline on 2026-12-17 for electron 45.8.1."
+  }
+]

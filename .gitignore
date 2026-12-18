@@ -1,0 +1,6 @@
+/target
+/java-agent/lib/
+/java-agent/build/
+/java-agent/reflecthook-agent.jar
+*.pcapng
+*.log

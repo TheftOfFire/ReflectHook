@@ -1,0 +1,5 @@
+# Normalise line endings: the signature pipeline commits from Linux and
+# developers work on Windows; without this, every touch shows as a diff.
+* text=auto
+*.sh text eol=lf
+signatures/*.json text eol=lf

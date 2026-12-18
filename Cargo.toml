@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/shared",
+    "crates/engine",
+    "crates/hookcore",
+    "crates/hpack-fork",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"

@@ -1,0 +1,27 @@
+# cargo-about: which licenses third-party Rust dependencies may carry for the
+# release zip's THIRD_PARTY_LICENSES.html to be generated. A dependency under
+# a license not listed here fails the release build, so a copyleft or
+# unusual license can never slip into a binary release unnoticed.
+accepted = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "MIT-0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unlicense",
+    "CC0-1.0",
+    "0BSD",
+    "BSL-1.0",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "OpenSSL",
+    "LicenseRef-UFL-1.0",
+    "OFL-1.1",
+    "Ubuntu-font-1.0",
+    "CDLA-Permissive-2.0",
+]
+workarounds = []

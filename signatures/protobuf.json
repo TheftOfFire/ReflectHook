@@ -1,0 +1,40 @@
+[
+  {
+    "label": "protobuf-echo-server.exe (protobuf own fixture, v37.0)",
+    "serialize_rva": "0x5af20",
+    "parse_rva": "0x59ee0",
+    "serialize_direction": "ServerToClient",
+    "parse_direction": "ClientToServer",
+    "serialize_prefix": "57 56 53 48 81 EC 90 00 00 00 48 8B 01 48 89 CE 48 89 D7 49 63 D8 FF 50 18 48 3D FF FF FF",
+    "parse_prefix": "57 56 53 48 83 EC 40 48 8B 01 48 89 CB 4D 63 C0 48 89 D7 4C 89 C6 FF 50 10 48 8B 03 48 89"
+  },
+  {
+    "label": "protobuf-echo-client.exe (protobuf own fixture, v37.0)",
+    "serialize_rva": "0x5b2a0",
+    "parse_rva": "0x5a260",
+    "serialize_direction": "ClientToServer",
+    "parse_direction": "ServerToClient",
+    "serialize_prefix": "57 56 53 48 81 EC 90 00 00 00 48 8B 01 48 89 CE 48 89 D7 49 63 D8 FF 50 18 48 3D FF FF FF",
+    "parse_prefix": "57 56 53 48 83 EC 40 48 8B 01 48 89 CB 4D 63 C0 48 89 D7 4C 89 C6 FF 50 10 48 8B 03 48 89",
+    "notes": "Byte-identical to the server entry's own prefixes above -- both binaries are built from the same source by the same invocation, confirmed live (unlike the RVAs themselves, which DO differ between the two even for a single build)."
+  },
+  {
+    "label": "protobuf-echo-server.exe (protobuf own fixture, v21.12)",
+    "serialize_rva": "0xd910",
+    "parse_rva": "0xc250",
+    "serialize_direction": "ServerToClient",
+    "parse_direction": "ClientToServer",
+    "serialize_prefix": "56 53 48 81 EC 98 00 00 00 48 8B 01 48 8B 40 40 49 89 D1 48 8D 15 E6 B5 10 00 49 89 CA 48",
+    "parse_prefix": "53 48 81 EC B0 00 00 00 48 89 CB 48 8B 09 49 63 C0 4C 8B 49 20 48 8D 0D D4 18 10 00 49 39",
+    "notes": "v21.12 (2022-11-02) -- a genuine 4+ year gap from the two entries above, built from source via this project's own build.sh, also predating protobuf's own abseil-cpp dependency entirely (confirmed live: no `_deps/absl-*` directory was ever created building this version -- build.sh's own dependency lookups are conditional on this for exactly that reason)."
+  },
+  {
+    "label": "protobuf-echo-client.exe (protobuf own fixture, v21.12)",
+    "serialize_rva": "0xdd50",
+    "parse_rva": "0xc690",
+    "serialize_direction": "ClientToServer",
+    "parse_direction": "ServerToClient",
+    "serialize_prefix": "56 53 48 81 EC 98 00 00 00 48 8B 01 48 8B 40 40 49 89 D1 48 8D 15 E6 B5 10 00 49 89 CA 48",
+    "parse_prefix": "53 48 81 EC B0 00 00 00 48 89 CB 48 8B 09 49 63 C0 4C 8B 49 20 48 8D 0D D4 18 10 00 49 39"
+  }
+]

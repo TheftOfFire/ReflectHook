@@ -1,0 +1,11 @@
+[
+  {
+    "label": "rustls-0.23.46-x64",
+    "decrypt_incoming": "41 56 56 57 53 48 81 EC C8 00 00 00 48 89 CE 80 7A 4A 02"
+  },
+  {
+    "label": "rustls-0.23.49-x64",
+    "decrypt_incoming": "41 56 56 57 53 48 81 EC C8 00 00 00 48 89 CE 80 7A 4A 02",
+    "notes": "Added automatically by the signature pipeline on 2026-12-17 for rustls 0.23.49."
+  }
+]

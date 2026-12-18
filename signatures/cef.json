@@ -1,0 +1,14 @@
+[
+  {
+    "label": "libcef.dll-158.0.7+g8900448+chromium-158.0.8127.108",
+    "ssl_write_rva": "0x1f6b610",
+    "ssl_read_rva": "0x4d56ce0",
+    "ssl_free_rva": "0x1f6abb0"
+  },
+  {
+    "label": "libcef.dll-150.0.25+g326fdac+chromium-150.0.7871.290",
+    "ssl_write_rva": "0x43eb590",
+    "ssl_read_rva": "0x43eb190",
+    "ssl_free_rva": "0x1b88b50"
+  }
+]

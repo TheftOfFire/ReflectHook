@@ -1,0 +1,10 @@
+ReflectHook
+Copyright 2026 TheftOfFire
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party software:
+
+  crates/hpack-fork -- a modified fork of the "hpack" crate
+  Copyright (c) 2015 Marko Lalic
+  Licensed under the MIT License (see crates/hpack-fork/LICENSE).
